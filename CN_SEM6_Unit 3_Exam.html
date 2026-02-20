@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSV University - Network Security Exam</title>
+    <style>
+        :root {
+            --primary: #1e3799;
+            --secondary: #4a69bd;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --bg: #f1f2f6;
+            --text: #2f3542;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3799 0%, #4a69bd 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        #game-card {
+            background: white;
+            width: 95%;
+            max-width: 700px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h1 { font-size: 22px; margin: 0; color: var(--primary); }
+        .header p { margin: 5px 0 20px; font-weight: bold; color: #636e72; }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #dfe6e9;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        #progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--success);
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 18px;
+            background: #f8f9fa;
+            border: 2px solid #edeff2;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: var(--secondary);
+            background: #f1f2f6;
+            transform: translateY(-2px);
+        }
+
+        /* Animations */
+        .correct-anim {
+            animation: pulse 0.5s ease-in-out;
+            background-color: var(--success) !important;
+            color: white !important;
+            border-color: #27ae60 !important;
+        }
+
+        .wrong-anim {
+            animation: shake 0.4s ease-in-out;
+            background-color: var(--error) !important;
+            color: white !important;
+            border-color: #c0392b !important;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        #result-screen { display: none; }
+        .final-score { font-size: 50px; font-weight: 800; color: var(--primary); }
+        
+        button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { transform: scale(1.1); background: #000; }
+    </style>
+</head>
+<body>
+
+<div id="game-card">
+    <div class="header">
+        <h1>KSV University Syllabus | Semester 6</h1>
+        <p>Unit 3 Test - Prof. Jignesh Patel</p>
+    </div>
+
+    <div id="quiz-box">
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+        <div id="question-meta" style="color: #7f8c8d; font-weight: bold; margin-bottom: 10px;"></div>
+        <div class="question-text" id="q-text">Loading...</div>
+        <div class="options-container" id="options-box"></div>
+    </div>
+
+    <div id="result-screen">
+        <h2>Exam Completed!</h2>
+        <div class="final-score" id="score-text">0/48</div>
+        <p id="msg-text"></p>
+        <button onclick="location.reload()">Try Again</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+// Topic 1: Intruders (8)
+        { q: "An outsider who is unauthorized but pretends to be a legitimate user is a:", a: ["Misfeasor", "Masquerader", "Clandestine User", "Adversary"], c: 1 },
+        { q: "Which intruder type is an 'Insider' who misuses their own legitimate privileges?", a: ["Masquerader", "Hacker", "Misfeasor", "Cracker"], c: 2 },
+        { q: "The 'Invisible Man' analogy, who deletes logs to hide tracks, refers to a:", a: ["Masquerader", "Misfeasor", "Clandestine User", "Opportunist"], c: 2 },
+        { q: "An intruder aims to violate the 'CIA Triad'. What does 'A' stand for?", a: ["Authorization", "Availability", "Authentication", "Accountability"], c: 1 },
+        { q: "An intruder who walks in through an open door without picking a lock is an:", a: ["Opportunist", "Hacker", "Spy", "Admin"], c: 0 },
+        { q: "The 'Spy' who steals a General's uniform is an analogy for which intruder?", a: ["Misfeasor", "Masquerader", "Clandestine", "Cracker"], c: 1 },
+        { q: "True or False: A Clandestine user typically seeks Supervisory (Root) control.", a: ["True", "False"], c: 0 },
+        { q: "True or False: The goal of 'Integrity' is to ensure data is not stolen.", a: ["True", "False"], c: 1 },
+
+        // Topic 2: Intrusion Detection (8)
+        { q: "In the 'Burglar Alarm' analogy, the Firewall is compared to the:", a: ["Motion Sensor", "Locked Front Door", "Security Camera", "Bodyguard"], c: 1 },
+        { q: "An IDS installed on a single computer to check its internal health is a:", a: ["NIDS", "HIDS", "PIDS", "WIDS"], c: 1 },
+        { q: "Which tool can detect internal attacks that a Firewall might miss?", a: ["Antivirus", "IDS", "Router", "Switch"], c: 1 },
+        { q: "Signature-Based Detection is often referred to as the:", a: ["Behavior Method", "Mugshot Method", "Ghost Method", "God Mode"], c: 1 },
+        { q: "Which detection method has the drawback of 'High False Alarms'?", a: ["Signature-Based", "Heuristic", "Anomaly-Based", "Manual"], c: 2 },
+        { q: "The IDS component that acts as the 'Mouth' to show alerts is the:", a: ["Sensor", "Analyzer", "Database", "Console"], c: 3 },
+        { q: "True or False: A NIDS watches traffic flowing through network cables.", a: ["True", "False"], c: 0 },
+        { q: "True or False: Signature-Based detection can easily find 'Zero-Day' attacks.", a: ["True", "False"], c: 1 },
+
+        // Topic 3: Password Management (8)
+        { q: "Converting a password into a random string that cannot be reversed is:", a: ["Salting", "Hashing", "Phishing", "Encryption"], c: 1 },
+        { q: "What is the 'Key Rule' of Hashing?", a: ["It is fast", "It is a one-way trip", "It needs a key", "It deletes data"], c: 1 },
+        { q: "Adding a random string to a password before hashing is called:", a: ["Sugaring", "Peppering", "Salting", "Spicing"], c: 2 },
+        { q: "Which attack uses pre-calculated hashes to crack passwords quickly?", a: ["Dictionary Attack", "Rainbow Table Attack", "Shoulder Surfing", "Phishing"], c: 1 },
+        { q: "Using 'CorrectHorseBatteryStaple' as a password is an example of a:", a: ["Hash", "Salt", "Passphrase", "2FA"], c: 2 },
+        { q: "Someone looking over your shoulder to see you type your password is:", a: ["Phishing", "Shoulder Surfing", "Engineering", "Hashing"], c: 1 },
+        { q: "True or False: Hashing is like a coffee grinder; you can't turn powder back to beans.", a: ["True", "False"], c: 0 },
+        { q: "True or False: 2FA requires an OTP in addition to a password.", a: ["True", "False"], c: 0 },
+
+        // Topic 4: Malicious Software (8)
+        { q: "Malware that requires a host file and human action to spread is a:", a: ["Worm", "Virus", "Trojan Horse", "Logic Bomb"], c: 1 },
+        { q: "Which malware is 'Self-replicating' and does not need a host file?", a: ["Virus", "Worm", "Spyware", "Adware"], c: 1 },
+        { q: "A program that disguises itself as a useful free game is a:", a: ["Virus", "Worm", "Trojan Horse", "Ransomware"], c: 2 },
+        { q: "Malware that records your credit card numbers in the background is:", a: ["Ransomware", "Spyware", "Logic Bomb", "Backdoor"], c: 1 },
+        { q: "Code that lies dormant until a specific date or condition is met is a:", a: ["Worm", "Logic Bomb", "Trojan", "Rootkit"], c: 0 },
+        { q: "The 'Locusts' analogy refers to which type of malware?", a: ["Virus", "Worm", "Trojan", "Spyware"], c: 1 },
+        { q: "True or False: Malware is short for 'Malicious Software'.", a: ["True", "False"], c: 0 },
+        { q: "True or False: A Trojan Horse replicates itself like a worm.", a: ["True", "False"], c: 1 },
+
+        // Topic 5: Viruses (8)
+        { q: "A virus that infects the Master Boot Record (MBR) is a:", a: ["File Infector", "Macro Virus", "Boot Sector Virus", "Polymorphic Virus"], c: 2 },
+        { q: "Which virus type hides inside Microsoft Word or Excel scripts?", a: ["Boot Virus", "File Virus", "Macro Virus", "Stealth Virus"], c: 2 },
+        { q: "The 'Master of Disguise' virus that changes its signature every time is:", a: ["Polymorphic", "Metamorphic", "Overwrite", "Macro"], c: 0 },
+        { q: "A virus that rewrites its entire internal logic and DNA is:", a: ["Polymorphic", "Metamorphic", "Parasitic", "Stealth"], c: 1 },
+        { q: "Which phase of the lifecycle involves the virus multiplying itself?", a: ["Dormant Phase", "Propagation Phase", "Triggering Phase", "Execution Phase"], c: 1 },
+        { q: "The 'Time Bomb' analogy describes which virus stage?", a: ["Propagation", "Triggering", "Dormant", "Execution"], c: 2 },
+        { q: "True or False: A virus is 'User-Dependent' and needs you to click a file.", a: ["True", "False"], c: 0 },
+        { q: "True or False: An Overwrite virus destroys the original file completely.", a: ["True", "False"], c: 0 },
+
+        // Topic 6: Countermeasures (8)
+        { q: "Scanning for suspicious characteristics without signatures is:", a: ["Signature Scan", "Heuristic Analysis", "Sandbox", "Safe Mode"], c: 1 },
+        { q: "The 'Bomb Disposal Chamber' analogy refers to:", a: ["Quarantine", "Safe Mode", "Sandbox Execution", "Patching"], c: 2 },
+        { q: "Moving a suspicious file to a digital jail is called:", a: ["Deletion", "Quarantine", "Renaming", "Mailing"], c: 1 },
+        { q: "Fixing security holes in software by updating is called:", a: ["Salting", "Hashing", "Patching", "Quarantine"], c: 2 },
+        { q: "The 'Surgery while patient is asleep' analogy refers to:", a: ["Quarantine", "Safe Mode", "Sandbox", "Heuristics"], c: 1 },
+        { q: "Which action stops a USB from running programs immediately?", a: ["Patching", "Disabling Autorun", "Salting", "Heuristics"], c: 1 },
+        { q: "True or False: Quarantine allows you to run a virus safely.", a: ["True", "False"], c: 1 },
+        { q: "True or False: Manual removal of a virus can break Windows if done wrong.", a: ["True", "False"], c: 0 },
+
+        // Topic 7: Worms (8)
+        { q: "The first major worm released in 1988 was the:", a: ["ILOVEYOU Worm", "Morris Worm", "WannaCry", "CodeRed"], c: 1 },
+        { q: "Worms damage a network primarily by consuming:", a: ["Monitor power", "Network Bandwidth", "Mouse speed", "RAM icons"], c: 1 },
+        { q: "The 'Independent Traveler' analogy refers to which malware?", a: ["Virus", "Worm", "Trojan", "Spyware"], c: 1 },
+        { q: "Which worm used a Windows vulnerability to lock hospitals in 2017?", a: ["Morris", "WannaCry", "ILOVEYOU", "Nimda"], c: 1 },
+        { q: "The 'ILOVEYOU' worm spread via which mechanism?", a: ["USB Drive", "Email Attachments", "Network Scanning", "Rootkits"], c: 1 },
+        { q: "Unlike a virus, a worm does NOT need a:", a: ["Network", "Computer", "Host File", "Malicious Code"], c: 2 },
+        { q: "True or False: A worm needs human action to spread.", a: ["True", "False"], c: 1 },
+        { q: "True or False: One worm can become 1 million worms in hours.", a: ["True", "False"], c: 0 },
+
+        // Topic 8: DDoS (8)
+        { q: "An army of infected 'Zombie' devices is called a:", a: ["Botnet", "C&C Server", "Mainframe", "Zombie Hub"], c: 0 },
+        { q: "A 'SYN Flood' attack targets which technical process?", a: ["File Upload", "TCP Three-Way Handshake", "DNS Lookup", "Email Headers"], c: 1 },
+        { q: "The mastermind who orders a DDoS attack is the:", a: ["General", "Botmaster", "Zombie", "Victim"], c: 2 },
+        { q: "Which technique acts as a 'Sponge' to absorb attack traffic?", a: ["Rate Limiting", "Anycast Routing", "Cloud DDoS Protection", "Filtering"], c: 2 },
+        { q: "Limiting a user to 5 logins per minute is an example of:", a: ["Anycast", "Rate Limiting", "Filtering", "Salting"], c: 1 },
+        { q: "The 'Refresh Button' analogy describes which attack type?", a: ["Volume-based", "Protocol Attack", "Application Layer Attack", "UDP Flood"], c: 2 },
+        { q: "True or False: A SYN Flood is a 'Half-Open' attack.", a: ["True", "False"], c: 0 },
+        { q: "True or False: Anycast routing spreads traffic across many servers.", a: ["True", "False"], c: 0 }
+    ];
+
+    let curQ = 0;
+    let score = 0;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        if (type === 'correct') {
+            // High pitch pleasant chime
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+            osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.3); // C6
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        } else {
+            // Low pitch harsh buzzer
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        }
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+    }
+
+    function loadQ() {
+        const q = questions[curQ];
+        document.getElementById('q-text').innerText = q.q;
+        document.getElementById('question-meta').innerText = `TOPIC: ${Math.floor(curQ/6) + 1} | QUESTION: ${curQ + 1} / 48`;
+        document.getElementById('progress-fill').style.width = `${(curQ / 48) * 100}%`;
+        
+        const box = document.getElementById('options-box');
+        box.innerHTML = '';
+        q.a.forEach((opt, i) => {
+            const b = document.createElement('div');
+            b.className = 'option';
+            b.innerText = opt;
+            b.onclick = () => select(i, b);
+            box.appendChild(b);
+        });
+    }
+
+    function select(idx, el) {
+        const correct = questions[curQ].c;
+        const all = document.querySelectorAll('.option');
+        all.forEach(o => o.onclick = null);
+
+        if (idx === correct) {
+            el.classList.add('correct-anim');
+            playSound('correct');
+            score++;
+        } else {
+            el.classList.add('wrong-anim');
+            all[correct].classList.add('correct-anim');
+            playSound('wrong');
+        }
+
+        setTimeout(() => {
+            curQ++;
+            if (curQ < 48) loadQ();
+            else finish();
+        }, 1200);
+    }
+
+    function finish() {
+        document.getElementById('quiz-box').style.display = 'none';
+        const res = document.getElementById('result-screen');
+        res.style.display = 'block';
+        document.getElementById('score-text').innerText = `${score} / 48`;
+        
+        const perc = (score/48)*100;
+        let m = "";
+        if (perc >= 80) m = "Excellent! You are a Security Expert.";
+        else if (perc >= 50) m = "Well done! Keep practicing.";
+        else m = "Please study Unit 3 carefully and try again.";
+        document.getElementById('msg-text').innerText = m;
+    }
+
+    loadQ();
+</script>
+
+</body>
+</html>
